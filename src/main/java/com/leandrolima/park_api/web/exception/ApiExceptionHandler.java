@@ -1,6 +1,7 @@
 package com.leandrolima.park_api.web.exception;
 
 
+import com.leandrolima.park_api.exception.CpfUniqueViolationException;
 import com.leandrolima.park_api.exception.EntityNotFoundException;
 import com.leandrolima.park_api.exception.UsernameUniqueViolationException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -50,7 +51,7 @@ public class ApiExceptionHandler {
                         .body(new ErrorMessage(request, HttpStatus.NOT_FOUND, ex.getMessage()));
 
     }
-    @ExceptionHandler(UsernameUniqueViolationException.class)
+    @ExceptionHandler({UsernameUniqueViolationException.class, CpfUniqueViolationException.class})
     public ResponseEntity<ErrorMessage> uniqueViolationException(RuntimeException ex,
                                                                         HttpServletRequest request) {
         log.error("Api Error -", ex);
