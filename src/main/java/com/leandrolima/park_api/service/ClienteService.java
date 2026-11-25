@@ -3,6 +3,7 @@ package com.leandrolima.park_api.service;
 
 import com.leandrolima.park_api.entity.Cliente;
 import com.leandrolima.park_api.exception.CpfUniqueViolationException;
+import com.leandrolima.park_api.exception.EntityNotFoundException;
 import com.leandrolima.park_api.repository.ClienteRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -24,4 +25,14 @@ public class ClienteService {
         }
     }
 
-}
+    @Transactional(readOnly = true)
+    public Cliente buscarPorId(Long id) {
+        return clienteRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        String.format("Cliente id=%s não encontrado no sistema", id)
+                ));
+    }
+
+    }
+
+
