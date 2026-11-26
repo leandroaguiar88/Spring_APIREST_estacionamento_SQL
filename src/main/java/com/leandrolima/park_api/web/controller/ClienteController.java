@@ -195,4 +195,53 @@ public class ClienteController {
 
         return ResponseEntity.ok(PageableMapper.toDto(clientes));
     }
+
+    @Operation(
+            summary = "Recuperar dados do cliente autenticado",
+            description = "Retorna os dados do cliente associado ao usuário autenticado. Requisição exige uso de bearer token e perfil CLIENTE.",
+            security = @SecurityRequirement(name = "security"),
+            responses = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Dados do cliente recuperados com sucesso",
+                            content = @Content(
+                                    mediaType = "application/json",
+                                    schema = @Schema(
+                                            implementation = ClienteResponseDto.class
+                                    )
+                            )
+                    ),
+                    @ApiResponse(
+                            responseCode = "403",
+                            description = "Acesso não permitido ao perfil informado",
+                            content = @Content(
+                                    mediaType = "application/json",
+                                    schema = @Schema(
+                                            implementation = ErrorMessage.class
+                                    )
+                            )
+                    ),
+                    @ApiResponse(
+                            responseCode = "404",
+                            description = "Cliente não encontrado",
+                            content = @Content(
+                                    mediaType = "application/json",
+                                    schema = @Schema(
+                                            implementation = ErrorMessage.class
+                                    )
+                            )
+                    )
+            }
+    )
+    @GetMapping("/detalhes")
+    @PreAuthorize("hasRole('CLIENTE')")
+    public ResponseEntity<ClienteResponseDto> getDetalhes(
+            @AuthenticationPrincipal JwtUserDetails userDetails) {
+
+        Cliente cliente = clienteService.buscasPorUsuarioId(userDetails.getId());
+
+        return ResponseEntity.ok(ClienteMapper.toDto(cliente));
+    }
+
+
 }
