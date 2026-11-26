@@ -117,5 +117,54 @@ public class ClienteIT {
         org.assertj.core.api.Assertions.assertThat(responseBody).isNotNull();
         org.assertj.core.api.Assertions.assertThat(responseBody.getStatus()).isEqualTo(403);
     }
+
+    @Test
+    public void buscarCliente_comIdExistentePeloAdmin_RetornarClienteComStatus200() {
+        ClienteResponseDto responseBody = testClient
+                .post()
+                .uri("/api/v1/clientes/10")
+                .contentType(MediaType.APPLICATION_JSON)
+                .header(JwtAuthentication.getHeaderAuthorization(testClient, "leo@email.com", "123456").toString())
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody(ClienteResponseDto.class)
+                .returnResult().getResponseBody();
+
+        org.assertj.core.api.Assertions.assertThat(responseBody).isNotNull();
+        org.assertj.core.api.Assertions.assertThat(responseBody.getId()).isEqualTo(10);
+
+    }
+    @Test
+    public void buscarCliente_comIdInexistentePeloAdmin_RetornarErrorMessageComStatus404() {
+        ErrorMessage responseBody = testClient
+                .post()
+                .uri("/api/v1/clientes/0")
+                .contentType(MediaType.APPLICATION_JSON)
+                .header(JwtAuthentication.getHeaderAuthorization(testClient, "leo@email.com", "123456").toString())
+                .exchange()
+                .expectStatus().isNotFound()
+                .expectBody(ErrorMessage.class)
+                .returnResult().getResponseBody();
+
+        org.assertj.core.api.Assertions.assertThat(responseBody).isNotNull();
+        org.assertj.core.api.Assertions.assertThat(responseBody.getStatus()).isEqualTo(404);
+
+    }
+    @Test
+    public void buscarCliente_comIdInexistentePeloAdmin_RetornarErrorMessageComStatus403() {
+        ErrorMessage responseBody = testClient
+                .post()
+                .uri("/api/v1/clientes/10")
+                .contentType(MediaType.APPLICATION_JSON)
+                .header(JwtAuthentication.getHeaderAuthorization(testClient, "dai@email.com", "123456").toString())
+                .exchange()
+                .expectStatus().isForbidden()
+                .expectBody(ErrorMessage.class)
+                .returnResult().getResponseBody();
+
+        org.assertj.core.api.Assertions.assertThat(responseBody).isNotNull();
+        org.assertj.core.api.Assertions.assertThat(responseBody.getStatus()).isEqualTo(403);
+
+    }
 }
 
